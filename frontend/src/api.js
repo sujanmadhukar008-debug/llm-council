@@ -1,28 +1,21 @@
 /**
- * API client for the LLM Council backend.
- * Uses relative URLs so it works for:
- * - Browser
- * - Desktop app
- * - Mobile / PWA
+ * API client for the LLM Council backend (CLOUD).
+ * Works on phone, mobile data, Wi-Fi, anywhere.
  */
 
+const API_BASE = "https://llm-council-backend-qtda.onrender.com";
+
 export const api = {
-  /**
-   * List all conversations.
-   */
   async listConversations() {
-    const response = await fetch(`/api/conversations`);
+    const response = await fetch(`${API_BASE}/api/conversations`);
     if (!response.ok) {
       throw new Error("Failed to list conversations");
     }
     return response.json();
   },
 
-  /**
-   * Create a new conversation.
-   */
   async createConversation() {
-    const response = await fetch(`/api/conversations`, {
+    const response = await fetch(`${API_BASE}/api/conversations`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -37,12 +30,9 @@ export const api = {
     return response.json();
   },
 
-  /**
-   * Get a specific conversation by ID.
-   */
   async getConversation(conversationId) {
     const response = await fetch(
-      `/api/conversations/${conversationId}`
+      `${API_BASE}/api/conversations/${conversationId}`
     );
 
     if (!response.ok) {
@@ -52,12 +42,9 @@ export const api = {
     return response.json();
   },
 
-  /**
-   * Send a message in a conversation (non-streaming).
-   */
   async sendMessage(conversationId, content) {
     const response = await fetch(
-      `/api/conversations/${conversationId}/message`,
+      `${API_BASE}/api/conversations/${conversationId}/message`,
       {
         method: "POST",
         headers: {
@@ -74,12 +61,9 @@ export const api = {
     return response.json();
   },
 
-  /**
-   * Send a message and receive streaming updates (SSE).
-   */
   async sendMessageStream(conversationId, content, onEvent) {
     const response = await fetch(
-      `/api/conversations/${conversationId}/message/stream`,
+      `${API_BASE}/api/conversations/${conversationId}/message/stream`,
       {
         method: "POST",
         headers: {
@@ -117,11 +101,8 @@ export const api = {
     }
   },
 
-  /**
-   * Clear ALL conversations (no UI button required).
-   */
   async clearConversations() {
-    const response = await fetch(`/api/conversations/clear`, {
+    const response = await fetch(`${API_BASE}/api/conversations/clear`, {
       method: "POST",
     });
 
