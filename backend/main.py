@@ -14,6 +14,16 @@ from .council import run_full_council, generate_conversation_title, stage1_colle
 
 app = FastAPI(title="LLM Council API")
 
+from fastapi.middleware.cors import CORSMiddleware
+
+ app.add_middleware(
+     CORSMiddleware,
+     allow_original=['*'],
+     allow_credentials=True,
+     allow_methods=['*'],
+     allow_header=['*'],
+ )
+
 # Enable CORS for local development
 app.add_middleware(
     CORSMiddleware,
