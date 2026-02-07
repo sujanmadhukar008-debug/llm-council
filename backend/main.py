@@ -55,6 +55,15 @@ async def root():
     """Health check endpoint."""
     return {"status": "ok", "service": "LLM Council API"}
 
+@app.post("/api/conversations/clear")
+async def clear_conversations():
+    """
+    Delete all stored conversations.
+    """
+    storage.clear_all_conversations()
+    return {"status": "cleared"}
+
+
 
 @app.get("/api/conversations", response_model=List[ConversationMetadata])
 async def list_conversations():

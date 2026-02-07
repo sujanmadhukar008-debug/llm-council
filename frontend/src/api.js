@@ -1,17 +1,19 @@
 /**
  * API client for the LLM Council backend.
+ * Uses relative URLs so it works for:
+ * - Browser
+ * - Desktop app
+ * - Mobile / PWA
  */
-
-const API_BASE = 'http://localhost:8001';
 
 export const api = {
   /**
    * List all conversations.
    */
   async listConversations() {
-    const response = await fetch(`${API_BASE}/api/conversations`);
+    const response = await fetch(`/api/conversations`);
     if (!response.ok) {
-      throw new Error('Failed to list conversations');
+      throw new Error("Failed to list conversations");
     }
     return response.json();
   },
@@ -20,73 +22,75 @@ export const api = {
    * Create a new conversation.
    */
   async createConversation() {
-    const response = await fetch(`${API_BASE}/api/conversations`, {
-      method: 'POST',
+    const response = await fetch(`/api/conversations`, {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({}),
     });
+
     if (!response.ok) {
-      throw new Error('Failed to create conversation');
+      throw new Error("Failed to create conversation");
     }
+
     return response.json();
   },
 
   /**
-   * Get a specific conversation.
+   * Get a specific conversation by ID.
    */
   async getConversation(conversationId) {
     const response = await fetch(
-      `${API_BASE}/api/conversations/${conversationId}`
+      `/api/conversations/${conversationId}`
     );
+
     if (!response.ok) {
-      throw new Error('Failed to get conversation');
+      throw new Error("Failed to get conversation");
     }
+
     return response.json();
   },
 
   /**
-   * Send a message in a conversation.
+   * Send a message in a conversation (non-streaming).
    */
   async sendMessage(conversationId, content) {
     const response = await fetch(
-      `${API_BASE}/api/conversations/${conversationId}/message`,
+      `/api/conversations/${conversationId}/message`,
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ content }),
       }
     );
+
     if (!response.ok) {
-      throw new Error('Failed to send message');
+      throw new Error("Failed to send message");
     }
+
     return response.json();
   },
 
   /**
-   * Send a message and receive streaming updates.
-   * @param {string} conversationId - The conversation ID
-   * @param {string} content - The message content
-   * @param {function} onEvent - Callback function for each event: (eventType, data) => void
-   * @returns {Promise<void>}
+   * Send a message and receive streaming updates (SSE).
    */
   async sendMessageStream(conversationId, content, onEvent) {
     const response = await fetch(
-      `${API_BASE}/api/conversations/${conversationId}/message/stream`,
+      `/api/conversations/${conversationId}/message/stream`,
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ content }),
       }
     );
 
     if (!response.ok) {
-      throw new Error('Failed to send message');
+      throw new Error("Failed to send message");
     }
 
     const reader = response.body.getReader();
@@ -97,19 +101,34 @@ export const api = {
       if (done) break;
 
       const chunk = decoder.decode(value);
-      const lines = chunk.split('\n');
+      const lines = chunk.split("\n");
 
       for (const line of lines) {
-        if (line.startsWith('data: ')) {
+        if (line.startsWith("data: ")) {
           const data = line.slice(6);
           try {
             const event = JSON.parse(data);
             onEvent(event.type, event);
-          } catch (e) {
-            console.error('Failed to parse SSE event:', e);
+          } catch (err) {
+            console.error("Failed to parse SSE event:", err);
           }
         }
       }
     }
+  },
+
+  /**
+   * Clear ALL conversations (no UI button required).
+   */
+  async clearConversations() {
+    const response = await fetch(`/api/conversations/clear`, {
+      method: "POST",
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to clear conversations");
+    }
+
+    return response.json();
   },
 };
